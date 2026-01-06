@@ -1,98 +1,121 @@
 # Dexter Powerup - Kinic CLI Enhancements
 
-This document details the latest enhancements to the Kinic CLI, providing powerful new tools for developers to manage and interact with their Trustless Agentic Memory.
+> **Experimental Branch: Dexter-experimental**
+> This documentation covers the new features, SDK enhancements, and AI integrations introduced in this branch.
 
-## New Features Overview
+## 🚀 Key Features
 
-We have introduced three major "powerups" to the CLI:
-1.  **Interactive Shell**: A stateful REPL for rapid testing and interaction.
-2.  **Bulk Insert**: High-performance ingestion of multiple files.
-3.  **Health Check**: Instant verification of canister status and responsiveness.
-
-Additionally, we've improved error handling to provide clear, actionable feedback when you run out of cycles or encounter canister issues.
+1.  **Interactive Shell with Identity Management**: A persistent dashboard that handles identity switching automatically.
+2.  **Bulk Ingestion**: High-speed loading of knowledge bases.
+3.  **Local AI Agents**: "Plug & Play" support for LMStudio, Ollama, and custom PyTorch models.
+4.  **Health Monitoring**: One-command system status.
 
 ---
 
-## 1. Interactive Shell (`shell`)
+## 1. The Interactive Shell (`kinic-cli shell`)
 
-The shell mode provides a persistent connection to a specific memory canister, allowing you to run multiple commands without the overhead of restarting the CLI for every action.
+The new default mode for `kinic-cli` is an interactive shell.
 
-### Usage
 ```bash
-kinic-cli shell --memory-id <YOUR_MEMORY_PRINCIPAL>
+kinic-cli
 ```
 
-### Supported Commands
--   `search <query>`: semantic search.
--   `ask <query>`: (experimental) LLM-based Q&A.
--   `insert <text>`: simple text insertion.
--   `balance`: check KINIC token balance.
--   `exit`: close the shell.
+### New Capabilities:
+-   **Identity Selector**: If your default `dfx` identity has keychain issues (common on macOS), the shell will catch the error and **prompt you to select a valid identity** from your system list.
+-   **Persistent Session**: No need to pass `--identity` and `--memory-id` for every command.
+-   **Dashboard**: Shows your active memory, balance, and a registry of known memories (stored in `~/.kinic/memories.json`).
 
-**Example**:
-```
-kinic >> insert "The launch code is 12345"
-kinic >> search "launch code"
-- [0.912] The launch code is 12345
-```
+**Commands**:
+-   `create`: Interactively create and name a new memory.
+-   `use <index>`: Switch active memory.
+-   `search <query>`: Semantic search.
+-   `ask <query>`: Ask the hosted Kinic AI.
+-   `insert <text>`: Quick Insert.
+-   `list`: Refresh your memory list.
 
 ---
 
-## 2. Bulk Insert (`insert-bulk`)
+## 2. Bulk Operations
 
-Easily ingest a directory of knowledge into your memory canister. The command scans for `.md` and `.txt` files and uploads them with a visual progress bar.
+### Bulk Insert
+Ingest an entire directory of `.md` and `.txt` files with a progress bar.
 
-### Usage
 ```bash
-kinic-cli insert-bulk --memory-id <YOUR_MEMORY_PRINCIPAL> --dir ./my_knowledge_base
+kinic-cli insert-bulk --memory-id <ID> --dir ./my_docs
 ```
 
-**Output**:
-```
-Scanning directory: ./my_knowledge_base
-Found 15 files to process.
-[########################################] 15/15 (12s) Bulk insert completed
-```
+### Health Check
+Verify your canister is online and responding to vector queries.
 
----
-
-## 3. Health Check (`health`)
-
-Quickly verify if your memory canister is active, reachable, and performing vector searches correctly. Useful for CI/CD pipelines or troubleshooting.
-
-### Usage
 ```bash
-kinic-cli health --memory-id <YOUR_MEMORY_PRINCIPAL>
-```
-
-**Output**:
-```
-Checking health for memory: yta6k...
-● Status: Online
-  Latency: 450ms
+kinic-cli health --memory-id <ID>
 ```
 
 ---
 
-## Troubleshooting
+## 3. Python SDK & Local AI Agents
 
-### "Out of Cycles" Error
-If you see an error like:
-> *Error: The memory canister is out of cycles. Please ensure it has sufficient cycles to perform this operation.*
+We have upgraded the Python SDK (`kinic_py`) and providing "ready-to-run" agent templates in `python/examples/`.
 
-**Cause**: Operations like storage and computation on the Internet Computer cost "cycles".
-**Solution**: You need to top up your canister. Currently, you may need to use `dfx` wallet or the NNS dapp to send cycles to your canister principal.
+### 🧠 Local AI Agent (Tool Use)
+Turn your local LLM (running via LMStudio) into an Agent that can **read** and **write** to Kinic Memory.
 
-### "Canister execution failed"
-**Cause**: This usually indicates a bug or resource limit in the canister itself.
-**Solution**: Check the `health` status. If persistent, check your replica logs if running locally.
+**Prerequisites**:
+1.  Run [LMStudio](https://lmstudio.ai/) with the Local Server enabled (port 1234).
+2.  Load a model that supports Tool Calling (e.g., `Hermes 2 Pro`, `Mistral 7B`).
+
+**Run the Agent**:
+```bash
+python3 python/examples/local_llm_agent.py --create-new --url "http://localhost:1234/v1"
+```
+
+**How it works**:
+-   The script defines `search_memory` and `save_memory` tools.
+-   The local model decides when to call them based on your conversation.
+-   **Example**: "My project secret code is 777" -> Agent calls `save_memory`. "What is my project code?" -> Agent calls `search_memory`.
+
+### 🦙 Ollama / RAG
+Simple "Retrieval Augmented Generation" for Ollama or LMStudio.
+
+```bash
+python3 python/examples/ollama_rag.py \
+  --memory-id <ID> \
+  --query "What is the capital of Mars?" \
+  --model llama3
+```
+This performs a semantic search on Kinic, constructs a prompt with context, and feeds it to your local model.
 
 ---
 
-## Python SDK Examples
+## 4. Other SDK Examples
 
-We have added new examples to `python/examples/` demonstrating how to build powerful apps with Kinic:
--   `chat_with_pdf.py`: RAG pipeline on PDF documents.
--   `secure_team_memory.py`: Managing access controls.
--   `semantic_code_search.py`: Indexing and searching codebases.
--   `rag_payment_flow.py`: Triggering actions based on memory context.
+All examples have been updated to use `--identity kinic_test` by default for a smoother experience.
+
+| Script | Description |
+| :--- | :--- |
+| `full_demo.py` | **The Kitchen Sink**. demonstrates Creation, Ingestion, Search, and RAG in one go. |
+| `chat_with_pdf.py` | Indexes a PDF and starts a chat session with it. |
+| `secure_team_memory.py` | Creates a memory and assigns Admin/Viewer roles to other principals. |
+| `rag_payment_flow.py` | Example of an agent that pays invoices based on memory context. |
+
+---
+
+## 5. Testing
+
+We have added a Python test suite to ensure examples and bindings are stable.
+
+```bash
+# Run all tests
+pytest python/tests
+```
+
+**What is tested:**
+-   `test_examples.py`: Verifies that all example scripts compile and run (`--help`).
+-   `test_ingestion.py`: Verifies the bulk ingestion logic.
+-   `test_memories.py`: Verifies the core `KinicMemories` class methods.
+
+---
+
+## Happy Building! 🪄
+
+For technical support or tokens, verify you are on the `Dexter-experimental` branch and check `README.md`.
