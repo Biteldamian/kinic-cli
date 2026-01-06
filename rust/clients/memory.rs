@@ -1,6 +1,6 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use candid::Decode;
-use ic_agent::{Agent, export::Principal};
+use ic_agent::{Agent, export::Principal, agent::AgentError};
 
 pub struct MemoryClient {
     agent: Agent,
@@ -20,6 +20,7 @@ impl MemoryClient {
             .with_arg(payload)
             .call_and_wait()
             .await
+            .map_err(map_agent_error)
             .context("Failed to call insert on memory canister")?;
 
         Decode!(&response, u32).context("Failed to decode insert response")?;
@@ -34,6 +35,7 @@ impl MemoryClient {
             .with_arg(payload)
             .call()
             .await
+            .map_err(map_agent_error)
             .context("Failed to call search on memory canister")?;
 
         let results =
@@ -48,6 +50,7 @@ impl MemoryClient {
             .with_arg(payload)
             .call_and_wait()
             .await
+            .map_err(map_agent_error)
             .context("Failed to call add_new_user on memory canister")?;
 
         Ok(())
@@ -57,16 +60,26 @@ impl MemoryClient {
         &self.canister_id
     }
 
-    pub async fn update_instance(&self, instance_pid_str: String) -> Result<()> {
-        let payload = encode_update_instance_args(instance_pid_str)?;
-        self.agent
-            .update(&self.canister_id, "update_instance")
-            .with_arg(payload)
-            .call_and_wait()
-            .await
-            .context("Failed to call update_instance on memory canister")?;
-        Ok(())
+}
+
+fn map_agent_error(err: AgentError) -> anyhow::Error {
+    let msg = err.to_string();
+    // Check for common "out of cycles" indicators
+    // Code 5 is CanisterError, and often the message explicitly mentions cycles.
+    // However, exact error codes can vary by replica version/context.
+    // We search for keywords.
+    if msg.to_lowercase().contains("out of cycles") || msg.contains("balance") && msg.contains("threshold") {
+        return anyhow!("The memory canister is out of cycles. Please ensure it has sufficient cycles to perform this operation.\nOriginal error: {}", msg);
     }
+    
+    // Check for Canister Error (Code 5) which might be a trap or other issue
+    // We can't be too specific without parsing the generic error further, 
+    // but we can provide a hint.
+    if msg.contains("Code: 5") {
+         return anyhow!("Canister execution failed. This might be due to a bug in the canister or out of resources.\nOriginal error: {}", msg);
+    }
+
+    anyhow::Error::new(err)
 }
 
 fn encode_insert_args(embedding: Vec<f32>, text: &str) -> Result<Vec<u8>> {
@@ -77,7 +90,4 @@ fn encode_search_args(embedding: Vec<f32>) -> Result<Vec<u8>> {
 }
 fn encode_add_user_args(principal: Principal, role: u8) -> Result<Vec<u8>> {
     Ok(candid::encode_args((principal, role))?)
-}
-fn encode_update_instance_args(instance_pid_str: String) -> Result<Vec<u8>> {
-    Ok(candid::encode_one(instance_pid_str)?)
 }

@@ -4,6 +4,7 @@ pub mod cli;
 pub(crate) mod clients;
 mod commands;
 mod embedding;
+pub mod registry;
 #[cfg(feature = "python-bindings")]
 mod python;
 
@@ -45,7 +46,11 @@ pub async fn run() -> Result<()> {
         agent_factory: AgentFactory::new(cli.global.ic, cli.global.identity.clone()),
     };
 
-    run_command(cli.command, context).await
+    let command = cli.command.unwrap_or(crate::cli::Command::Shell(crate::cli::ShellArgs {
+        memory_id: None,
+    }));
+
+    run_command(command, context).await
 }
 
 #[cfg(feature = "python-bindings")]

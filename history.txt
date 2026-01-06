@@ -1,0 +1,58 @@
+#V2
+insert "interactive shell work"\\nsearch shell\\nexit\\n
+use 1
+search kinic
+help
+ask what is md1?
+help
+list
+exit
+1
+help
+use 1
+balance
+list
+insert "Kinic Is the goat"
+search kinic
+help
+ask What do you know about kinic?
+help
+use 2
+exit
+help
+create Dexter
+help
+list
+exit
+help
+use 1
+help
+use 1
+exit
+3
+use 3
+help
+ask What is the function of cofnig.rs?
+use 4
+ask what is the functuin of config.rs and balance.rs?
+ask How can I properly use search.rs?
+balance
+help
+list
+exit
+9
+use 9
+ask what is the quantum network?
+exit
+4
+use 4
+How is the kinic-cli build, what does it use and how to use the cli properly?
+aks How is the kinic-cli build, what does it use and how to use the cli properly?
+ask How is the kinic-cli build, what does it use and how to use the cli properly?
+list
+help
+search create.rs
+ask what is create.rs? give me a detailed explanation
+exit
+help
+exit

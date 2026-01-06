@@ -19,6 +19,8 @@ from .memories import (
     update_instance,
     add_user,
 )
+from .ingestion import FileIngester
+from .rag import RagClient
 
 __all__ = [
     "KinicMemories",
@@ -35,6 +37,8 @@ __all__ = [
     "get_balance",
     "update_instance",
     "add_user",
+    "FileIngester",
+    "RagClient",
     "native",
     "__version__",
 ]

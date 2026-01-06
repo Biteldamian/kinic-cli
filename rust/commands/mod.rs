@@ -12,6 +12,9 @@ pub mod search;
 pub mod update;
 pub mod balance;
 pub mod ask_ai;
+pub mod shell;
+pub mod insert_bulk;
+pub mod health;
 
 #[derive(Clone)]
 pub struct CommandContext {
@@ -30,5 +33,8 @@ pub async fn run_command(command: Command, ctx: CommandContext) -> Result<()> {
         Command::Update(args) => update::handle(args, &ctx).await,
         Command::Balance(args) => balance::handle(args, &ctx).await,
         Command::AskAi(args) => ask_ai::handle(args, &ctx).await,
+        Command::Shell(args) => shell::handle(args, &ctx).await,
+        Command::InsertBulk(args) => insert_bulk::handle(args, &ctx).await,
+        Command::Health(args) => health::handle(args, &ctx).await,
     }
 }

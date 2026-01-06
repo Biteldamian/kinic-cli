@@ -1,0 +1,19 @@
+#V2
+help
+use 3
+exit
+5
+use 5
+ask what is the config.rs used for ?
+ls
+help
+balance
+create
+ls
+help
+insert "Mugzy is a very very old dino, 30000 years old"
+ask What do you know about Mugzy?
+ls
+help
+search Mugzy
+exit

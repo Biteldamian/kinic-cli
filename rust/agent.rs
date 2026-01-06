@@ -24,6 +24,13 @@ impl AgentFactory {
         }
     }
 
+    pub fn with_identity(&self, identity_suffix: impl Into<String>) -> Self {
+        Self {
+            use_mainnet: self.use_mainnet,
+            identity_suffix: identity_suffix.into(),
+        }
+    }
+
     pub async fn build(&self) -> Result<Agent> {
         let pem_bytes = load_pem_from_keyring(&self.identity_suffix)?;
         let pem_text = String::from_utf8(pem_bytes.clone())?;

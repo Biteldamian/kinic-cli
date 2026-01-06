@@ -13,8 +13,11 @@ pub struct Cli {
     pub global: GlobalOpts,
 
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
+
+// ... (omitted)
+
 
 #[derive(Args, Debug)]
 pub struct GlobalOpts {
@@ -29,7 +32,7 @@ pub struct GlobalOpts {
 
     #[arg(
         long,
-        required = true,
+        default_value = "default",
         help = "Dfx identity name used to load credentials from the system keyring"
     )]
     pub identity: String,
@@ -57,6 +60,12 @@ pub enum Command {
     Balance(BalanceArgs),
     #[command(about = "Ask Kinic AI using memory search results (LLM placeholder)")]
     AskAi(AskAiArgs),
+    #[command(about = "Start an interactive shell for a memory canister")]
+    Shell(ShellArgs),
+    #[command(about = "Bulk insert files from a directory")]
+    InsertBulk(InsertBulkArgs),
+    #[command(about = "Check the health and responsiveness of a memory canister")]
+    Health(HealthArgs),
 }
 
 #[derive(Args, Debug)]
@@ -180,4 +189,40 @@ pub struct AskAiArgs {
         help = "Number of top search results to include in the LLM prompt"
     )]
     pub top_k: usize,
+}
+
+#[derive(Args, Debug)]
+pub struct ShellArgs {
+    #[arg(
+        long,
+        help = "Principal of the target memory canister to interact with"
+    )]
+    pub memory_id: Option<String>,
+}
+
+#[derive(Args, Debug)]
+pub struct InsertBulkArgs {
+    #[arg(
+        long,
+        required = true,
+        help = "Principal of the target memory canister"
+    )]
+    pub memory_id: String,
+
+    #[arg(
+        long,
+        required = true,
+        help = "Directory containing files to insert"
+    )]
+    pub dir: std::path::PathBuf,
+}
+
+#[derive(Args, Debug)]
+pub struct HealthArgs {
+    #[arg(
+        long,
+        required = true,
+        help = "Principal of the target memory canister to check"
+    )]
+    pub memory_id: String,
 }
