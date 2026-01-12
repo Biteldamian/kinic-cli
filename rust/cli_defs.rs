@@ -13,8 +13,11 @@ pub struct Cli {
     pub global: GlobalOpts,
 
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
+
+// ... (omitted)
+
 
 #[derive(Args, Debug)]
 pub struct GlobalOpts {
@@ -29,7 +32,7 @@ pub struct GlobalOpts {
 
     #[arg(
         long,
-        required = true,
+        default_value = "default",
         help = "Dfx identity name used to load credentials from the system keyring"
     )]
     pub identity: String,
@@ -43,28 +46,26 @@ pub enum Command {
     List(ListArgs),
     #[command(about = "Insert text into an existing memory canister")]
     Insert(InsertArgs),
-    #[command(about = "Insert a precomputed embedding into a memory canister")]
-    InsertRaw(InsertRawArgs),
     #[command(about = "Insert a PDF (converted to markdown) into an existing memory canister")]
     InsertPdf(InsertPdfArgs),
     #[command(about = "Convert a PDF to markdown and print it (no insert)")]
     ConvertPdf(ConvertPdfArgs),
     #[command(about = "Search within a memory canister using embeddings")]
     Search(SearchArgs),
-    #[command(about = "Search within a memory canister using a precomputed embedding")]
-    SearchRaw(SearchRawArgs),
-    #[command(about = "Fetch embeddings for a tag from a memory canister")]
-    TaggedEmbeddings(TaggedEmbeddingsArgs),
     #[command(about = "Manage Kinic CLI configuration")]
     Config(ConfigArgs),
     #[command(about = "Update a memory canister instance")]
     Update(UpdateArgs),
-    #[command(about = "Reset a memory canister and set embedding dimension")]
-    Reset(ResetArgs),
     #[command(about = "Check KINIC token balance for the current identity")]
     Balance(BalanceArgs),
     #[command(about = "Ask Kinic AI using memory search results (LLM placeholder)")]
     AskAi(AskAiArgs),
+    #[command(about = "Start an interactive shell for a memory canister")]
+    Shell(ShellArgs),
+    #[command(about = "Bulk insert files from a directory")]
+    InsertBulk(InsertBulkArgs),
+    #[command(about = "Check the health and responsiveness of a memory canister")]
+    Health(HealthArgs),
 }
 
 #[derive(Args, Debug)]
@@ -98,29 +99,6 @@ pub struct InsertArgs {
         help = "Read markdown content from a file (conflicts with --text)"
     )]
     pub file_path: Option<PathBuf>,
-
-    #[arg(long, required = true, help = "Tag metadata stored alongside the text")]
-    pub tag: String,
-}
-
-#[derive(Args, Debug)]
-pub struct InsertRawArgs {
-    #[arg(
-        long,
-        required = true,
-        help = "Principal of the target memory canister"
-    )]
-    pub memory_id: String,
-
-    #[arg(
-        long,
-        required = true,
-        help = "Embedding as a JSON array of floats, e.g. [0.1, 0.2]"
-    )]
-    pub embedding: String,
-
-    #[arg(long, required = true, help = "Text payload to store with the embedding")]
-    pub text: String,
 
     #[arg(long, required = true, help = "Tag metadata stored alongside the text")]
     pub tag: String,
@@ -162,36 +140,6 @@ pub struct SearchArgs {
 }
 
 #[derive(Args, Debug)]
-pub struct SearchRawArgs {
-    #[arg(
-        long,
-        required = true,
-        help = "Principal of the memory canister to search"
-    )]
-    pub memory_id: String,
-
-    #[arg(
-        long,
-        required = true,
-        help = "Embedding as a JSON array of floats, e.g. [0.1, 0.2]"
-    )]
-    pub embedding: String,
-}
-
-#[derive(Args, Debug)]
-pub struct TaggedEmbeddingsArgs {
-    #[arg(
-        long,
-        required = true,
-        help = "Principal of the memory canister to query"
-    )]
-    pub memory_id: String,
-
-    #[arg(long, required = true, help = "Tag to fetch embeddings for")]
-    pub tag: String,
-}
-
-#[derive(Args, Debug)]
 pub struct ConfigArgs {
     #[arg(
         long,
@@ -220,19 +168,6 @@ pub struct UpdateArgs {
 }
 
 #[derive(Args, Debug)]
-pub struct ResetArgs {
-    #[arg(
-        long,
-        required = true,
-        help = "Principal of the target memory canister to reset"
-    )]
-    pub memory_id: String,
-
-    #[arg(long, required = true, help = "Embedding dimension to set after reset")]
-    pub dim: usize,
-}
-
-#[derive(Args, Debug)]
 pub struct BalanceArgs {}
 
 #[derive(Args, Debug)]
@@ -254,4 +189,40 @@ pub struct AskAiArgs {
         help = "Number of top search results to include in the LLM prompt"
     )]
     pub top_k: usize,
+}
+
+#[derive(Args, Debug)]
+pub struct ShellArgs {
+    #[arg(
+        long,
+        help = "Principal of the target memory canister to interact with"
+    )]
+    pub memory_id: Option<String>,
+}
+
+#[derive(Args, Debug)]
+pub struct InsertBulkArgs {
+    #[arg(
+        long,
+        required = true,
+        help = "Principal of the target memory canister"
+    )]
+    pub memory_id: String,
+
+    #[arg(
+        long,
+        required = true,
+        help = "Directory containing files to insert"
+    )]
+    pub dir: std::path::PathBuf,
+}
+
+#[derive(Args, Debug)]
+pub struct HealthArgs {
+    #[arg(
+        long,
+        required = true,
+        help = "Principal of the target memory canister to check"
+    )]
+    pub memory_id: String,
 }
