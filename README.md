@@ -14,6 +14,20 @@ Made with ❤️ by [ICME Labs](https://blog.icme.io/).
 
 ---
 
+## 🧪 Experimental Features (Dexter Branch)
+
+**We have released a major update to the CLI and Python SDK.**
+
+👉 **[Read the Full Guide: Dexter Powerup](./docs/Dexter-powerup.md)**
+
+**New Capabilities:**
+-   **Interactive Dashboard**: Run `kinic-cli` without arguments to enter a shell with **Identity Management** and **Memory Registry**.
+-   **Local AI Agents**: Connect LMStudio or Ollama to Kinic Memory as a Tool.
+-   **Bulk Tools**: Mass ingest files and check system health.
+-   **Enhanced Python SDK**: New RAG and Ingestion modules.
+
+---
+
 ## What is Trustless Agentic Memory?
 
 Traditional AI agents face three critical problems:
