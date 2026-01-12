@@ -1,7 +1,7 @@
 """Example usage of the Kinic Python wrapper.
 
 Run with:
-    uv run python python/examples/memories_demo.py --identity default --memory-id <canister>
+    uv run python python/examples/memories_demo.py --identity kinic_test --memory-id <canister>
 """
 
 from __future__ import annotations
